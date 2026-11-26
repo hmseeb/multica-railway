@@ -608,6 +608,11 @@ func TestEveryRouteByProjectObjectIDHidesPrivateProjects(t *testing.T) {
 		}
 	}
 	for key := range routeParamsOutsideProjects {
+		// Modified for Railway: project-folders routes live only in server/ee,
+		// which the -tags oss build leaves out.
+		if !eeLinked && key == "project-folders/{id}" {
+			continue
+		}
 		if !usedParams[key] {
 			t.Errorf("routeParamsOutsideProjects lists %s, which no route outside routePrefixesNotProbed declares", key)
 		}
