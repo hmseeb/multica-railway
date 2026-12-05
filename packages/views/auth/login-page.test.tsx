@@ -931,7 +931,8 @@ describe("validateCliCallback", () => {
   it("still accepts local CLI destinations", () => {
     expect(validateCliCallback("http://localhost:9876/callback")).toBe(true);
     expect(validateCliCallback("http://127.0.0.1:9876/callback")).toBe(true);
-    expect(validateCliCallback("http://10.0.0.5:41117/callback")).toBe(true);
+    // v0.14 accepts RFC 1918 hosts only with allowPrivateIps (ALLOW_PRIVATE_CLI_CALLBACK).
+    expect(validateCliCallback("http://10.0.0.5:41117/callback", { allowPrivateIps: true })).toBe(true);
   });
 });
 
@@ -1012,6 +1013,9 @@ describe("LoginPage owner password", () => {
     await user.type(screen.getByLabelText("Email"), "owner@example.com");
     await user.type(screen.getByLabelText("Password"), "correct horse battery staple");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
+    // v0.14 CLI login asks for explicit confirmation of the callback host.
+    expect(await screen.findByTestId("cli-callback-host")).toHaveTextContent("localhost:9876");
+    await user.click(screen.getByRole("button", { name: "Authorize" }));
 
     await waitFor(() =>
       expect(window.location.href).toBe("http://localhost:9876/callback?token=tok-1&state=abc"),
