@@ -203,6 +203,10 @@ func (h *Handler) PasswordLogin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "sign-in is temporarily unavailable")
 		return
 	}
+	if !auth.IsEmailAccessAllowed(user.Email) {
+		writeError(w, http.StatusForbidden, ErrEmailNotAllowed.Error())
+		return
+	}
 	h.writeLoginSuccess(w, r, user)
 }
 

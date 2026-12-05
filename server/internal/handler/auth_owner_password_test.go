@@ -82,7 +82,7 @@ func TestPasswordLoginIssuesSessionCookiesAndCSRF(t *testing.T) {
 	me := httptest.NewRequest(http.MethodGet, "/api/me", nil)
 	me.AddCookie(authCookie)
 	rec := httptest.NewRecorder()
-	middleware.Auth(h.Queries, nil, nil, nil)(http.HandlerFunc(h.GetMe)).ServeHTTP(rec, me)
+	middleware.Auth(h.Queries, nil, nil)(http.HandlerFunc(h.GetMe)).ServeHTTP(rec, me)
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), testOwnerEmail) {
 		t.Fatalf("GET /api/me with cookie = %d %s", rec.Code, rec.Body.String())
 	}
@@ -241,7 +241,7 @@ func TestEmailCodeStdoutFallbackRejectedInOwnerMode(t *testing.T) {
 	testutil.Call(t, h.VerifyCode, testutil.JSONRequest(http.MethodPost, "/auth/verify-code", map[string]string{"email": testOwnerEmail, "code": "123456"})).Want(http.StatusForbidden)
 
 	// Outside production the existing dev behavior is preserved.
-	t.Setenv("APP_ENV", "")
+	t.Setenv("APP_ENV", "development")
 	if h.rejectUndeliverableEmailLogin(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/auth/send-code", nil)) {
 		t.Fatal("dev deployment rejected email login")
 	}
@@ -251,4 +251,15 @@ func TestEmailCodeStdoutFallbackRejectedInOwnerMode(t *testing.T) {
 	if legacy.rejectUndeliverableEmailLogin(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/auth/send-code", nil)) {
 		t.Fatal("legacy production deployment rejected email login")
 	}
+}
+
+func TestPasswordLoginHonorsAccessAllowlist(t *testing.T) {
+	h, _ := ownerPasswordFixture(t)
+	a, err := auth.ParseAccessAllowlist("someone-else@example.com", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	auth.SetAccessAllowlist(a)
+	t.Cleanup(func() { auth.SetAccessAllowlist(nil) })
+	testutil.Call(t, h.PasswordLogin, passwordRequest(testOwnerEmail, testOwnerPassword, "198.51.100.9")).Want(http.StatusForbidden)
 }

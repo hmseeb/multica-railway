@@ -2274,6 +2274,10 @@ func TestSendCode(t *testing.T) {
 }
 
 func TestSendCodeDbError(t *testing.T) {
+	// Modified for Railway owner-password: v0.14 treats an unset APP_ENV as
+	// production, where a failed owner lookup fails closed with 503. This test
+	// exercises the plain dev path.
+	t.Setenv("APP_ENV", "development")
 	// We can't easily mock the DB here without changing architecture,
 	// but we can simulate a DB error by closing the pool temporarily or
 	// using a cancelled context if the query respects it.
