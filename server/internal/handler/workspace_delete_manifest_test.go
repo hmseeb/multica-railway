@@ -1,3 +1,5 @@
+// Modified for Railway owner-password authentication.
+
 package handler
 
 import (
@@ -130,6 +132,8 @@ var workspaceDeletionManifest = map[string]workspaceDeleteAction{
 	"workspace_mcp_server":               workspaceDelete,
 	"workspace_object_purge":             workspaceDeleteSettle, // Durable purge intent for the deleted workspace's stored objects.
 	"notification_preference":            workspaceDelete,
+	"owner_bootstrap":                    workspaceDeleteKeep, // Instance-wide owner credential/bootstrap marker.
+	"owner_password_login_attempt":       workspaceDeleteKeep, // Instance-wide login attempt counters.
 	"personal_access_token":              workspaceDelete, // workspace-bound PATs are deleted; global PATs (workspace_id IS NULL) stay
 	"pinned_item":                        workspaceDelete,
 	"plugin_installation":                workspaceDelete,
