@@ -90,7 +90,6 @@ vi.mock("@multica/core/types", () => ({}));
 import { configStore } from "@multica/core/config";
 import { LoginPage, validateCliCallback } from "./login-page";
 import { consumeGoogleOAuthState } from "./google-oauth-state";
-import { configStore } from "@multica/core/config";
 
 // ---------------------------------------------------------------------------
 // Helpers
